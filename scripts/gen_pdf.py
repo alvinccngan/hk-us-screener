@@ -54,7 +54,7 @@ st.append(table(HEAD,stock_rows(strong,why),W) if strong else Paragraph('今日�
 st.append(Spacer(1,8));st.append(Paragraph('二、買入（三項分數均 ≥60，價 >MA60，無賣出及沽空偏高信號）',H2));st.append(Spacer(1,3))
 st.append(table(HEAD,stock_rows(buy,why),W) if buy else Paragraph('今日沒有符合條件的買入股票。',B))
 # ETF
-st.append(Spacer(1,8));st.append(Paragraph('三、美股一級行業 ETF 資金流（單位：百萬美元，Futu 資金流向數據）',H2));st.append(Spacer(1,3))
+st.append(Spacer(1,8));st.append(Paragraph('三、美股行業及跨資產 ETF 資金流（11隻 SPDR 行業 + TLT、GLD、CIBR、IGV）（單位：百萬美元，Futu 資金流向數據）',H2));st.append(Spacer(1,3))
 wk=E['weeks'][-1]
 rows=[]
 for e in sorted(E['etfs'],key=lambda e:-sum(e['i'][-4:])):

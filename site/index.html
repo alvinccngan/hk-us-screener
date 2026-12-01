@@ -583,7 +583,7 @@ function renderEtf(){
       '<td class="num '+cls(o.v1)+'">'+sgn(o.v1,0)+'</td><td class="num '+cls(o.v4)+'">'+sgn(o.v4,0)+'</td><td class="num '+cls(o.v13)+'">'+sgn(o.v13,0)+'</td>'+
       '<td class="num '+cls(o.p4)+'">'+sgn(o.p4,2)+'</td><td class="num '+cls(o.m4)+'">'+sgn(o.m4,0)+'</td><td class="l">'+spark(o.i)+'</td><td class="l">'+tag+'</td></tr>'}).join('');
   var tot=L.reduce(function(a,o){return a+esum(o.i,es.p)},0);
-  $('eNote').innerHTML='11 隻 SPDR Select Sector ETF，數據截至 '+ETF.asof+'。'+(ETF.src||'資金流為成交資金淨流入的估算，不是基金的申購贖回。')+'最新週為 '+ETF.weeks[ETF.weeks.length-1]+' 起的一週，未必完整。紅色為淨流入，綠色為淨流出。'+pn+'十一隻合計淨流入 '+fmt(tot,0)+' 百萬美元。';
+  $('eNote').innerHTML='11 隻 SPDR Select Sector 行業 ETF，加 TLT（20年+美債）、GLD（黃金）、CIBR（網絡安全）、IGV（軟件），數據截至 '+ETF.asof+'。'+(ETF.src||'資金流為成交資金淨流入的估算，不是基金的申購贖回。')+'最新週為 '+ETF.weeks[ETF.weeks.length-1]+' 起的一週，未必完整。紅色為淨流入，綠色為淨流出。'+pn+'十五隻合計淨流入 '+fmt(tot,0)+' 百萬美元。';
 }
 function setTab(e){
   $('vStock').hidden=e;$('vEtf').hidden=!e;

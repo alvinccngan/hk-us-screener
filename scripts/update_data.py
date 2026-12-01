@@ -16,7 +16,8 @@ import indicators as I
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ETFS = [('XLK','科技'),('XLV','醫療保健'),('XLF','金融'),('XLY','非必需消費'),('XLP','必需消費'),('XLE','能源'),
-        ('XLI','工業'),('XLB','原材料'),('XLU','公用事業'),('XLRE','房地產'),('XLC','通訊服務')]
+        ('XLI','工業'),('XLB','原材料'),('XLU','公用事業'),('XLRE','房地產'),('XLC','通訊服務'),
+        ('TLT','20年+美債'),('GLD','黃金'),('CIBR','網絡安全'),('IGV','軟件')]
 BENCH = {'HK': '^HSI', 'US': 'SPY'}
 KEEP, PRE = 370, 120   # 每隻保留 370 根日K，另存更早 120 個收市價（供 MA200）
 
