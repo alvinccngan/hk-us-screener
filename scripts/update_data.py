@@ -278,10 +278,23 @@ def main():
         else: print('評分歷史股票數不足，略過：', len(sh['s']), file=sys.stderr)
     except Exception as e:
         print('評分歷史計算失敗，略過：', repr(e), file=sys.stderr)
-    try:
-        etf = etf_block(prov)
+    etf = None
+    try:   # 優先用 Claude 版每日推送的 Futu ETF 資金流（repo 內 site/etf.json，src 以 Futu 開頭且不超過 6 日）
+        ep = os.path.join(ROOT, 'site', 'etf.json')
+        if os.path.exists(ep):
+            fe = json.load(open(ep, encoding='utf-8'))
+            age = (dt.date.today() - dt.datetime.strptime(fe['asof'], '%Y-%m-%d').date()).days
+            if str(fe.get('src', '')).startswith('Futu') and len(fe.get('etfs', [])) >= 8 and age <= 6:
+                fe['src'] = ('資金流來自 Futu（與 Claude 版相同，每日同步；「全部」為全部資金淨流入、「大單」為主力淨流入）。'
+                             '不是基金的申購贖回。')
+                etf = fe; print('ETF：使用 Futu 版（', fe['asof'], '）')
     except Exception as e:
-        print('ETF 資金流更新失敗，沿用舊檔：', e, file=sys.stderr); etf = None
+        print('Futu ETF 讀取失敗，改用估算：', e, file=sys.stderr)
+    if etf is None:
+        try:
+            etf = etf_block(prov)
+        except Exception as e:
+            print('ETF 資金流更新失敗，沿用舊檔：', e, file=sys.stderr); etf = None
     if etf and len(etf['etfs']) >= 8: dump('etf.json', etf)
     elif os.path.exists(os.path.join(ROOT, 'site', 'etf.json')) and a.out != os.path.join(ROOT, 'site'):
         import shutil; shutil.copy(os.path.join(ROOT, 'site', 'etf.json'), os.path.join(a.out, 'etf.json'))
