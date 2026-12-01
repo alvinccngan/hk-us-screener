@@ -16,14 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       MAIL_USER: ${{ secrets.MAIL_USERNAME }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -59,12 +56,13 @@ jobs:
           python scripts/build_lite.py out "build/港美股量化選股器_精簡版_${ASOF}.html" "$SITE_URL"
           ls -la build
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: 確認輸出檔案
+        run: ls -la out && test -s out/index.html && test -s out/data.json && test -s out/meta.json
+
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: out
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: github-pages
 
       - name: 發送電郵
         if: env.MAIL_USER != ''
@@ -81,3 +79,13 @@ jobs:
           from: 量化選股器 <${{ secrets.MAIL_USERNAME }}>
           attachments: build/*.pdf,build/港美股*.html
           ignore_cert: false
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
