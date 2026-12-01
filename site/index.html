@@ -153,7 +153,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
     <section>
       <h2>市場</h2>
       <div class="seg" id="mkt"><button data-v="ALL" aria-pressed="true">全部</button><button data-v="HK" aria-pressed="false">港股</button><button data-v="US" aria-pressed="false">美股</button></div>
-      <div class="row" style="margin-top:8px"><select id="fix" aria-label="美股指數成分"><option value="ALL">美股指數：全部（道指、標普500、納指100、費半）</option><option value="DJI">道瓊斯工業平均指數</option><option value="SPX">標普500</option><option value="NDX">納斯達克100</option><option value="SOX">費城半導體指數</option></select></div>
+      <div class="row" style="margin-top:8px"><select id="fix" aria-label="指數成分"><option value="ALL">指數成分：全部</option><optgroup label="美股"><option value="DJI">道瓊斯工業平均指數</option><option value="SPX">標普500</option><option value="NDX">納斯達克100</option><option value="SOX">費城半導體指數</option></optgroup><optgroup label="港股"><option value="HSI">恒生指數</option><option value="HSTECH">恒生科技指數</option></optgroup></select></div>
       <div class="note" style="margin:6px 0 0">分數以各市場內的百分位計算，港股與美股各自排名。指數篩選只作用於美股。</div>
     </section>
     <section>
@@ -321,8 +321,7 @@ function run(){
   var q=st.q.trim().toLowerCase();
   CUR=DATA.filter(function(o){
     if(st.mkt!=='ALL'&&o.m!==st.mkt)return false;
-    if(st.ix!=='ALL'&&o.m==='US'&&(!o.ix||o.ix.indexOf(st.ix)<0))return false;
-    if(st.ix!=='ALL'&&o.m==='HK')return false;
+    if(st.ix!=='ALL'&&(!o.ix||o.ix.indexOf(st.ix)<0))return false;
     if(o.mc<st.mc)return false;
     if(st.pe&&!(o.pe>0&&o.pe<=st.pe))return false;
     if(o.roe==null?st.roe>-999:o.roe<st.roe)return false;
@@ -375,7 +374,7 @@ function render(){
     if(o.risk)tags+='<span class="tag w">風險警示</span>';
     var r='<tr class="'+(open?'open':'')+'" data-key="'+key+'">'+
       '<td class="num">'+(i+1)+'</td>'+
-      '<td class="l nm">'+lamp(o)+'<b>'+esc(o.n)+'</b><small>'+o.c+'</small><span class="mk">'+o.m+'</span>'+(o.ix||[]).map(function(x){return '<span class="mk">'+({DJI:'道指',SPX:'標普',NDX:'納指100',SOX:'費半'}[x]||x)+'</span>'}).join('')+'</td>'+
+      '<td class="l nm">'+lamp(o)+'<b>'+esc(o.n)+'</b><small>'+o.c+'</small><span class="mk">'+o.m+'</span>'+(o.ix||[]).map(function(x){return '<span class="mk">'+({DJI:'道指',SPX:'標普',NDX:'納指100',SOX:'費半',HSI:'恒指',HSTECH:'恒科'}[x]||x)+'</span>'}).join('')+'</td>'+
       '<td class="num">'+fmt(o.cp!=null?o.cp:o.px,(o.cp!=null?o.cp:o.px)<10?3:2)+'</td><td class="num '+cls(o.d1)+'">'+sgn(o.d1,2)+'</td>'+
       '<td class="num">'+fmt(o.mc,o.mc<10?2:0)+'</td>'+
       '<td class="num score">'+o.score.toFixed(1)+'</td>'+
@@ -480,7 +479,7 @@ function bind(){
     $('s'+i).addEventListener('input',function(){st.s[i]=+this.value;$('so'+i).textContent=this.value;run()});
   });
   $('presets').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.p.split(',').map(Number);v.forEach(function(x,i){st.w[i]=x;$('w'+i).value=x;$('o'+i).textContent=x});run()});
-  $('fix').addEventListener('change',function(){st.ix=this.value;if(this.value!=='ALL'&&st.mkt==='HK'){st.mkt='US';[].forEach.call($('mkt').children,function(x){x.setAttribute('aria-pressed',x.dataset.v==='US')})}run()});
+  $('fix').addEventListener('change',function(){st.ix=this.value;if(this.value!=='ALL'){var mm=(this.value==='HSI'||this.value==='HSTECH')?'HK':'US';if(st.mkt!=='ALL'&&st.mkt!==mm){st.mkt=mm;[].forEach.call($('mkt').children,function(x){x.setAttribute('aria-pressed',x.dataset.v===mm)})}}run()});
   $('fmc').addEventListener('change',function(){st.mc=+this.value;run()});
   $('fpe').addEventListener('change',function(){st.pe=+this.value;run()});
   $('froe').addEventListener('change',function(){st.roe=+this.value;run()});
@@ -511,7 +510,7 @@ function sortClick(e){
 function load(d,label){
   DATA=d;prep();
   var hk=d.filter(function(o){return o.m==='HK'}).length,us=d.length-hk;
-  $('meta').textContent='數據快照 '+(META.asof||'')+' · 來源 '+(META.src||'Yahoo Finance')+' · 港股 '+hk+' 隻（市值前列）+ 美股 '+us+' 隻（道指、標普500、納指100、費半成分股，市值 > 400 億美元）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
+  $('meta').textContent='數據快照 '+(META.asof||'')+' · 來源 '+(META.src||'Yahoo Finance')+' · 港股 '+hk+' 隻（恒指、恒生科指全部成分股＋恒生綜指市值 > 150 億港元）+ 美股 '+us+' 隻（道指、標普500、納指100、費半全部成分股）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
   run();
 }
 var HIST=null,META={},SITEURL='',ETF=null,es={p:4,t:'i',u:'usd'};

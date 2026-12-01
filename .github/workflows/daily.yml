@@ -59,6 +59,16 @@ jobs:
       - name: 確認輸出檔案
         run: ls -la out && test -s out/index.html && test -s out/data.json && test -s out/meta.json
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-out
+          path: |
+            out/data.json
+            out/klines.json
+            out/scores_hist.json
+            out/meta.json
+          retention-days: 3
+
       - uses: actions/upload-pages-artifact@v4
         with:
           path: out
