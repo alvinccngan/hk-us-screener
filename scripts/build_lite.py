@@ -16,6 +16,10 @@ k0 = s.index('/*KL*/'); k1 = s.index('/*KLEND*/') + len('/*KLEND*/')
 s = s[:k0] + "KL={};KLLITE=1;function loadKL(){}" + s[k1:]
 i = s.index(b_start); j = s.index(b_end, i) + len(b_end)
 s = s[:i] + "META=" + dj(J('meta.json')) + ";load(" + dj(J('data.json')) + ",'內建數據');" + s[j:]
+h_old = "fetch('scores_hist.json').then(function(r){return r.json()}).then(function(d){HIST=d;if(DATA.length)run()}).catch(function(){});"
+assert s.count(h_old) == 1
+hist = dj(J('scores_hist.json')) if os.path.exists(os.path.join(site, 'scores_hist.json')) else 'null'
+s = s.replace(h_old, "HIST=" + hist + ";")
 s = s.replace(a, "ETF=" + dj(J('etf.json')) + ";")
 s = s.replace("SITEURL=''", "SITEURL=" + json.dumps(url), 1)
 assert 'fetch(' not in s

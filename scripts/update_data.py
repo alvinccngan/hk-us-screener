@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""每日更新：生成 site/data.json、klines.json、etf.json、meta.json。
+"""每日更新：生成 site/data.json、klines.json、etf.json、meta.json、scores_hist.json。
 
 用法：
   python scripts/update_data.py --out site [--prev prev_data.json] [--mock DIR]
@@ -258,6 +258,14 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     dump = lambda name, obj: open(os.path.join(a.out, name), 'w', encoding='utf-8').write(json.dumps(obj, ensure_ascii=False, separators=(',', ':')))
     dump('data.json', data); dump('klines.json', kl)
+    try:
+        import score_hist
+        for u in uni: u['_y'] = syms[u['m'] + '.' + u['c']]
+        sh = score_hist.compute(H, uni, data, {m: H[sy]['c'] for m, sy in BENCH.items()})
+        if len(sh['s']) >= 300: dump('scores_hist.json', sh)
+        else: print('評分歷史股票數不足，略過：', len(sh['s']), file=sys.stderr)
+    except Exception as e:
+        print('評分歷史計算失敗，略過：', repr(e), file=sys.stderr)
     try:
         etf = etf_block(prov)
     except Exception as e:
