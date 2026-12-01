@@ -1,5 +1,10 @@
-# 港美股量化選股器
+# 港美股量化選股器（GitHub 全自動版）
 
-自動更新的港美股量化選股網頁（港股 277 + 美股 280）。網址：https://alvinccngan.github.io/screener/
+每個交易日由 GitHub Actions 自動更新數據並發布網頁，不需要開電腦，也不依賴任何 AI 對話。
 
-數據由 Claude 排程任務每個交易日 06:00（香港時間）更新並推送到本倉庫；網頁為純靜態頁面，不需要伺服器。僅作篩選工具，非買賣建議。
+- 網址：https://alvinccngan.github.io/hk-us-screener/
+- 排程：香港時間 週二至週六 06:30（`.github/workflows/daily.yml`），也可在 Actions 頁面手動執行
+- 數據源：Yahoo Finance（yfinance）；股票池見 `universe.json`（港股約277 + 美股約280）
+- 品質檢查不合格時不發布，網頁保留上一次成功的版本
+
+與 Futu 版（Claude 排程，另有網址）的數據源不同，分數與名單會有小幅差異。僅作篩選工具，非買賣建議。

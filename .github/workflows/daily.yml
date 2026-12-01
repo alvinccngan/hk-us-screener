@@ -1,0 +1,83 @@
+name: 每日更新並發布
+
+on:
+  schedule:
+    # UTC 週一至週五 22:30 = 香港時間 週二至週六 06:30（美股收市後；港股前一日數據）
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch: {}          # 可在 Actions 頁面手動執行
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAIL_USER: ${{ secrets.MAIL_USERNAME }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安裝依賴（含中文字體，供 PDF 使用）
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -y && sudo apt-get install -y fonts-wqy-zenhei
+
+      - name: 下載上一版數據（失敗時沿用舊值、用來比較名單變動）
+        run: curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" -o prev_data.json || echo "沒有上一版（首次執行屬正常）"
+
+      - name: 更新數據（含品質檢查，不合格會直接失敗、不發布）
+        run: |
+          mkdir -p out
+          cp site/index.html out/index.html
+          cp site/etf.json out/etf.json            # 後備：ETF 更新失敗時沿用
+          python scripts/update_data.py --out out --prev prev_data.json
+
+      - name: 生成報告（名單、點評、PDF、郵件正文、精簡版 HTML）
+        run: |
+          SITE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
+          python scripts/make_report.py --site out --prev prev_data.json --work build --site-url "$SITE_URL"
+          ASOF=$(python -c "import json;print(json.load(open('out/meta.json'))['asof'])")
+          python scripts/build_lite.py out "build/港美股量化選股器_精簡版_${ASOF}.html" "$SITE_URL"
+          ls -la build
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: 發送電郵
+        if: env.MAIL_USER != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: file://build/subject.txt
+          html_body: file://build/body.html
+          to: ${{ secrets.MAIL_TO }}
+          from: 量化選股器 <${{ secrets.MAIL_USERNAME }}>
+          attachments: build/*.pdf,build/港美股*.html
+          ignore_cert: false

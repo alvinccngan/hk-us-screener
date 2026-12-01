@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -179,7 +178,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
       <div class="row"><select id="fpe" aria-label="最高市盈率"><option value="0">PE 不限</option><option value="15">PE(TTM) ≤ 15</option><option value="25">PE(TTM) ≤ 25</option><option value="40">PE(TTM) ≤ 40</option></select></div>
       <div class="row"><select id="froe" aria-label="最低ROE"><option value="-999">ROE 不限</option><option value="8">ROE ≥ 8%</option><option value="15">ROE ≥ 15%</option><option value="20">ROE ≥ 20%</option></select></div>
       <div class="row"><select id="fedge" aria-label="最少優勢數"><option value="0">優勢數不限</option><option value="1">優勢 ≥ 1</option><option value="2">優勢 ≥ 2</option><option value="3">三層優勢齊備</option></select></div>
-      <label class="chk"><input type="checkbox" id="ftrend"><span>趨勢濾網<small>收市價在 60 日均線之上（Futu 未提供 MA50，以 MA60 代替）</small></span></label>
+      <label class="chk"><input type="checkbox" id="ftrend"><span>趨勢濾網<small>收市價在 60 日均線之上（以 MA60 代替 MA50）</small></span></label>
       <label class="chk"><input type="checkbox" id="ftriple"><span>三重確認<small>動能、資金、基本面三項分數均 ≥ 60</small></span></label>
       <div class="row"><input type="text" id="fq" placeholder="搜尋代碼或名稱" aria-label="搜尋"></div>
     </section>
@@ -408,7 +407,7 @@ function drawChart(){
   var box=document.getElementById('kc');if(!box)return;
   if(KL===null){loadKL();box.innerHTML='<div class="note">K線載入中…</div>';return}
   var key=box.dataset.sym,kd=KL[key],all=kd&&kd.b;
-  if(KLLITE){box.innerHTML='<div class="note">此精簡版不含K線圖。請開啟公開網頁查看近一年K線、成交額、均線及POC：<a href="https://claude.ai/artifact/ChfBhyQrJn5WPVrsnCbAQQ" target="_blank" rel="noopener">https://claude.ai/artifact/ChfBhyQrJn5WPVrsnCbAQQ</a></div>';return}
+  if(KLLITE){box.innerHTML='<div class="note">此精簡版不含K線圖。請開啟線上網頁查看近一年K線、成交額、均線及POC'+(SITEURL?'：<a href="'+SITEURL+'" target="_blank" rel="noopener">'+SITEURL+'</a>':'。')+'</div>';return}
   if(!all||all.length<5){box.innerHTML='<div class="note">暫無K線數據。</div>';return}
   var MAS=[[20,'var(--e3)'],[60,'var(--e1)'],[100,'var(--e2)'],[200,'var(--muted)']];
   var pre=kd.p||[],cl=pre.concat(all.map(function(b){return b[4]})),po=pre.length;
@@ -506,14 +505,13 @@ function sortClick(e){
   run();
   var n=$('tbl').tHead.querySelector('th[data-k="'+k+'"]');if(n)n.focus();
 }
-var META={};
 function load(d,label){
   DATA=d;prep();
   var hk=d.filter(function(o){return o.m==='HK'}).length,us=d.length-hk;
-  $('meta').textContent='數據快照 '+((META&&META.asof)||'—')+' · 來源 Futu · 港股 '+hk+' 隻（市值前列）+ 美股 '+us+' 隻（道指、標普500、納指100、費半成分股，市值 > 400 億美元）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
+  $('meta').textContent='數據快照 '+(META.asof||'')+' · 來源 '+(META.src||'Yahoo Finance')+' · 港股 '+hk+' 隻（市值前列）+ 美股 '+us+' 隻（道指、標普500、納指100、費半成分股，市值 > 400 億美元）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
   run();
 }
-var ETF=null,es={p:4,t:'i',u:'usd'};
+var META={},SITEURL='',ETF=null,es={p:4,t:'i',u:'usd'};
 function esum(a,n){return a.slice(-n).reduce(function(x,y){return x+y},0)}
 function evalOf(o){var v=esum(o[es.t],es.p);return es.u==='pct'?v/(o.aum*1000)*100:v}
 function spark(a){
@@ -545,7 +543,7 @@ function renderEtf(){
       '<td class="num '+cls(o.v1)+'">'+sgn(o.v1,0)+'</td><td class="num '+cls(o.v4)+'">'+sgn(o.v4,0)+'</td><td class="num '+cls(o.v13)+'">'+sgn(o.v13,0)+'</td>'+
       '<td class="num '+cls(o.p4)+'">'+sgn(o.p4,2)+'</td><td class="num '+cls(o.m4)+'">'+sgn(o.m4,0)+'</td><td class="l">'+spark(o.i)+'</td><td class="l">'+tag+'</td></tr>'}).join('');
   var tot=L.reduce(function(a,o){return a+esum(o.i,es.p)},0);
-  $('eNote').innerHTML='11 隻 SPDR Select Sector ETF，數據截至 '+ETF.asof+'。資金流為 Futu 的成交資金淨流入（按買賣單方向和單量統計），不是基金的申購贖回，兩者方向通常相近但數值不同。最新週為 '+ETF.weeks[12]+' 起的一週，若該週未收足則數字未完整。紅色為淨流入，綠色為淨流出。'+pn+'十一隻合計淨流入 '+fmt(tot,0)+' 百萬美元。';
+  $('eNote').innerHTML='11 隻 SPDR Select Sector ETF，數據截至 '+ETF.asof+'。'+(ETF.src||'資金流為成交資金淨流入的估算，不是基金的申購贖回。')+'最新週為 '+ETF.weeks[ETF.weeks.length-1]+' 起的一週，未必完整。紅色為淨流入，綠色為淨流出。'+pn+'十一隻合計淨流入 '+fmt(tot,0)+' 百萬美元。';
 }
 function setTab(e){
   $('vStock').hidden=e;$('vEtf').hidden=!e;
@@ -559,12 +557,10 @@ $('tabE').addEventListener('click',function(){setTab(true)});
 });
 fetch('etf.json').then(function(r){return r.json()}).then(function(d){ETF=d;if(!$('vEtf').hidden)renderEtf()}).catch(function(){});
 bind();
-fetch('meta.json').then(function(r){return r.json()}).catch(function(){return {}}).then(function(m){META=m||{};return fetch('data.json')}).then(function(r){return r.json()}).then(function(d){load(d,'data.json')}).catch(function(){
+fetch('meta.json').then(function(r){return r.json()}).catch(function(){return {}}).then(function(m){META=m;return fetch('data.json')}).then(function(r){return r.json()}).then(function(d){load(d,'data.json')}).catch(function(){
   $('meta').textContent='內建數據未能載入，請在左側上傳 JSON。';render();
 });
 })();
 </script>
 </body>
 </html>
-
-</body></html>
