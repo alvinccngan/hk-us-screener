@@ -1,0 +1,34 @@
+{
+ "lib": "?",
+ "markets": {
+  "HK": {
+   "http_ok": true,
+   "total": 2663,
+   "rows": 1500,
+   "universe": 277,
+   "matched": 274
+  },
+  "US": {
+   "http_ok": true,
+   "total": 13634,
+   "rows": 1500,
+   "universe": 280,
+   "matched": 280
+  }
+ },
+ "candidate_fields_ok": [
+  "aum",
+  "fund_flows",
+  "fund_flows_1m",
+  "fundamental_currency_code",
+  "total_assets",
+  "nav",
+  "asset_class",
+  "fund_family",
+  "expense_ratio",
+  "etf_flows",
+  "net_flows",
+  "shares_outstanding",
+  "total_shares_outstanding_fundamental"
+ ]
+}
