@@ -42,7 +42,7 @@ jobs:
           sudo apt-get update -y && sudo apt-get install -y fonts-wqy-zenhei
 
       - name: 下載上一版數據（失敗時沿用舊值、用來比較名單變動）
-        run: curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" -o prev_data.json || echo "沒有上一版（首次執行屬正常）"
+        run: curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" -o prev_data.json || cp site/seed_data.json prev_data.json
 
       - name: 更新數據（含品質檢查，不合格會直接失敗、不發布）
         run: |
