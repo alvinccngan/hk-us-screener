@@ -7,7 +7,7 @@ on:
   workflow_dispatch: {}          # 可在 Actions 頁面手動執行
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -68,6 +68,13 @@ jobs:
             out/scores_hist.json
             out/meta.json
           retention-days: 3
+
+      - name: 將數據推到 data-out 分支（供 Claude 版取用）
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/dout && cp out/data.json out/klines.json out/scores_hist.json out/meta.json /tmp/dout/
+          cd /tmp/dout && git init -q -b data-out && git config user.name "bot" && git config user.email "bot@users.noreply.github.com"
+          git add . && git commit -qm "data out" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-out
 
       - uses: actions/upload-pages-artifact@v4
         with:
