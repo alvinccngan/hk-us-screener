@@ -510,7 +510,7 @@ function sortClick(e){
 function load(d,label){
   DATA=d;prep();
   var hk=d.filter(function(o){return o.m==='HK'}).length,us=d.length-hk;
-  $('meta').textContent='數據快照 '+(META.asof||'')+' · 來源 '+(META.src||'Yahoo Finance')+' · 港股 '+hk+' 隻（恒指、恒生科指全部成分股＋恒生綜指市值 > 150 億港元）+ 美股 '+us+' 隻（道指、標普500、納指100、費半全部成分股）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
+  $('meta').textContent='數據快照 '+(META.asof||'')+' · 來源 '+(META.src||'Yahoo Finance')+' · 港股 '+hk+' 隻（恒指、恒生科指全部成分股＋恒生綜指市值 > 150 億港元）+ 美股 '+us+' 隻（道指、標普500、納指100、費半成分股中市值 > 400 億美元）'+(label&&label!=='data.json'?' · 已載入 '+label:'');
   run();
 }
 var HIST=null,META={},SITEURL='',ETF=null,es={p:4,t:'i',u:'usd'};
