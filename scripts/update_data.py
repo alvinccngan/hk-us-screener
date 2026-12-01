@@ -131,7 +131,8 @@ class MockProvider:
         return res
 
 # ---------------------------------------------------------------- core
-def build_stock(u, h, info, bench, prev):
+def build_stock(u, h, info, bench, prev, tv=None):
+    tv = tv or {}
     c = np.asarray(h['c'], float)
     if len(c) < 130: return None
     px = float(c[-1])
@@ -147,15 +148,17 @@ def build_stock(u, h, info, bench, prev):
     de = info.get('debtToEquity')
     db = (de / (100 + de) * 100) if de is not None and de >= 0 else None
     def pct(x): return None if x is None else x * 100
-    fund = dict(mc=num(mc / 1e9, 2) if mc else None, pe=num(info.get('trailingPE')), pb=num(info.get('priceToBook')),
-                dy=num(dy), roe=num(pct(info.get('returnOnEquity'))), rg=num(pct(info.get('revenueGrowth'))),
-                pg=num(pct(info.get('earningsGrowth'))), db=num(db))
+    tdb = (tv['de'] / (1 + tv['de']) * 100) if tv.get('de') is not None and tv['de'] >= 0 else None   # TV 的 D/E 為倍數
+    pick = lambda k, y: tv.get(k) if tv.get(k) is not None else y                                       # TV 優先，缺失才用 Yahoo
+    fund = dict(mc=num(mc / 1e9, 2) if mc else None, pe=num(pick('pe', info.get('trailingPE'))), pb=num(pick('pb', info.get('priceToBook'))),
+                dy=num(pick('dy', dy)), roe=num(pick('roe', pct(info.get('returnOnEquity')))), rg=num(pick('rg', pct(info.get('revenueGrowth')))),
+                pg=num(pick('pg', pct(info.get('earningsGrowth')))), db=num(tdb if tdb is not None else db))
     for k, v in fund.items():          # 失敗/缺失 → 沿用上一版
         if v is None and prev: v = prev.get(k)
         o[k] = v
     o.update(px=num(px, 3), r5=num(rs[5]), r20=num(rs[20]), r60=num(rs[60]), r120=num(rs[120]), r250=num(rs[250]),
              vr=num(t5 / t60 * 12) if t60 else None, mx=mx, ma=I.ma_bull(m[5], m[10], m[20], m[30], m[60]), ix=u.get('ix', []),
-             rsi=num(I.rsi(c)), dif=num(dif), dea=num(dea), hist=num(hist))
+             rsi=num(pick('rsi', I.rsi(c))), dif=num(pick('dif', dif)), dea=num(pick('dea', dea)), hist=num(pick('hist', hist)))
     for n in (5, 10, 20, 30, 60, 120, 250): o['m%d' % n] = num(m[n], 3)
     o['lp'] = o['cp'] = o['px']; o['d1'] = num(rs[1])
     b = bench
@@ -211,7 +214,7 @@ def etf_block(prov):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=os.path.join(ROOT, 'site'))
-    ap.add_argument('--prev'); ap.add_argument('--mock')
+    ap.add_argument('--prev'); ap.add_argument('--mock'); ap.add_argument('--no-tv', action='store_true')
     a = ap.parse_args()
     uni = json.load(open(os.path.join(ROOT, 'universe.json'), encoding='utf-8'))
     prev = {}
@@ -225,6 +228,14 @@ def main():
     allsyms = list(syms.values()) + list(BENCH.values())
     print('下載價格…', len(allsyms)); H = prov.history(allsyms)
     print('下載基本面…'); INFO = prov.info(list(syms.values()))
+    TV = {}
+    if not a.mock and not a.no_tv:
+        try:
+            import tv_data; TV = tv_data.fetch(uni)
+        except Exception as e:
+            print('TradingView 失敗，全部用 Yahoo：', repr(e)[:200], file=sys.stderr)
+        if len(TV) < 0.8 * len(uni):
+            print(f'TradingView 只匹配 {len(TV)}/{len(uni)}（<80%），整體退回 Yahoo', file=sys.stderr); TV = {}
     # 基準回報
     bench = {}
     for m, s in BENCH.items():
@@ -236,7 +247,7 @@ def main():
         k = u['m'] + '.' + u['c']; s = syms[k]
         h = H.get(s)
         if not h: miss.append(k); continue
-        o = build_stock(u, h, INFO.get(s) or {}, bench[u['m']], prev.get(k))
+        o = build_stock(u, h, INFO.get(s) or {}, bench[u['m']], prev.get(k), TV.get(k))
         if not o: miss.append(k); continue
         data.append(o); kl[k] = kline_of(h)
     # ---- 品質檢查
@@ -276,7 +287,7 @@ def main():
         import shutil; shutil.copy(os.path.join(ROOT, 'site', 'etf.json'), os.path.join(a.out, 'etf.json'))
     asof = max(max(v) for v in lastd.values())
     asof = dt.datetime.strptime(str(asof), '%y%m%d').strftime('%Y-%m-%d')
-    dump('meta.json', {'asof': asof, 'src': 'Yahoo Finance', 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
+    dump('meta.json', {'asof': asof, 'src': ('TradingView（指標／基本面）＋ Yahoo Finance（K線）' if TV else 'Yahoo Finance'), 'tv': len(TV), 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
                        'n': len(data), 'missing': miss})
     print(f'完成：{len(data)} 隻，缺 {len(miss)} 隻，數據日 {asof}')
 
