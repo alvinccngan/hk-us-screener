@@ -23,6 +23,6 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           cp tests_pip.log tests/pip.log 2>/dev/null || true
-          git add -f tests/uni_probe.json tests/tv_log.txt tests/pip.log 2>/dev/null || git add -f tests
+          git add -f tests/us_members.json tests/tv_log.txt tests/pip.log 2>/dev/null || git add -f tests
           git commit -m "TradingView probe result [skip ci]" || echo "nothing"
           git push || echo "push failed"
