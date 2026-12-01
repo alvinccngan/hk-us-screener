@@ -14,7 +14,7 @@ jobs:
       - name: 探測
         run: |
           mkdir -p tests
-          python scripts/tv_probe.py > tests/tv_log.txt 2>&1 || echo "EXIT $?" >> tests/tv_log.txt
+          python scripts/tv_fields.py > tests/tv_log.txt 2>&1 || echo "EXIT $?" >> tests/tv_log.txt
           cat tests/tv_log.txt | tee -a "$GITHUB_STEP_SUMMARY"
         continue-on-error: true
       - name: 儲存結果
@@ -23,6 +23,6 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           cp tests_pip.log tests/pip.log 2>/dev/null || true
-          git add -f tests/tv_result.json tests/tv_log.txt tests/pip.log 2>/dev/null || git add -f tests
+          git add -f tests/tv_fields.json tests/tv_log.txt tests/pip.log 2>/dev/null || git add -f tests
           git commit -m "TradingView probe result [skip ci]" || echo "nothing"
           git push || echo "push failed"
