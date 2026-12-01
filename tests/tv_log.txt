@@ -1,127 +1,115 @@
 {
- "ok": [
-  "dividend_yield_recent",
-  "dividends_yield",
-  "dividends_yield_current",
-  "dividend_yield_forward",
-  "dividends_per_share_fy",
-  "dividends_per_share_fq",
-  "dividend_payout_ratio_ttm",
-  "dividends_yield_fy"
- ],
- "america": [
-  {
-   "ticker": "NASDAQ:AAPL",
-   "name": "AAPL",
-   "close": 354.0,
-   "price_earnings_ttm": 39.4450944342,
-   "price_book_fq": 45.8942177175,
-   "return_on_equity": 142.2567347949,
-   "debt_to_equity": 0.7651146816,
-   "total_revenue_yoy_growth_ttm": 15.0597965691,
-   "earnings_per_share_diluted_yoy_growth_ttm": 20.3128979931,
-   "Perf.Y": 27.6779917767,
-   "MACD.macd": 3.2828780767,
-   "MACD.signal": 3.1774361879,
-   "RSI": 55.2088976289,
-   "dividend_yield_recent": null,
-   "dividends_yield": 0.3050847458,
-   "dividends_yield_current": 0.2994350282,
-   "dividend_yield_forward": null,
-   "dividends_per_share_fy": null,
-   "dividends_per_share_fq": 0.27,
-   "dividend_payout_ratio_ttm": 11.8112429662,
-   "dividends_yield_fy": 0.3107866329
-  },
-  {
-   "ticker": "NASDAQ:MSFT",
-   "name": "MSFT",
-   "close": 487.2,
-   "price_earnings_ttm": 25.4436448335,
-   "price_book_fq": 7.6904681288,
-   "return_on_equity": 34.2211052262,
-   "debt_to_equity": 0.2846513032,
-   "total_revenue_yoy_growth_ttm": 17.9138360584,
-   "earnings_per_share_diluted_yoy_growth_ttm": 36.2289145483,
-   "Perf.Y": -0.0810098545,
-   "MACD.macd": -9.5262954825,
-   "MACD.signal": -6.0743933395,
-   "RSI": 38.2519425822,
-   "dividend_yield_recent": null,
-   "dividends_yield": 0.8045977011,
-   "dividends_yield_current": 0.7471264368,
-   "dividend_yield_forward": null,
-   "dividends_per_share_fy": null,
-   "dividends_per_share_fq": 0.98,
-   "dividend_payout_ratio_ttm": 19.3751893128,
-   "dividends_yield_fy": 0.9758190171
-  },
-  {
-   "ticker": "NYSE:JPM",
-   "name": "JPM",
-   "close": 322.31,
-   "price_earnings_ttm": 13.5220402838,
-   "price_book_fq": 2.43626894,
-   "return_on_equity": 17.9349695596,
-   "debt_to_equity": 3.4174687406,
-   "total_revenue_yoy_growth_ttm": 8.9417398819,
-   "earnings_per_share_diluted_yoy_growth_ttm": 18.0637971172,
-   "Perf.Y": 4.2736978324,
-   "MACD.macd": -5.4100551193,
-   "MACD.signal": -4.0639699892,
-   "RSI": 42.7554247167,
-   "dividend_yield_recent": null,
-   "dividends_yield": 2.0477180354,
-   "dividends_yield_current": 1.9081008967,
-   "dividend_yield_forward": null,
-   "dividends_per_share_fy": null,
-   "dividends_per_share_fq": null,
-   "dividend_payout_ratio_ttm": 25.80141719,
-   "dividends_yield_fy": 1.8000124139
-  },
-  {
-   "ticker": "NYSE:XOM",
-   "name": "XOM",
-   "close": 161.5,
-   "price_earnings_ttm": 16.5942274694,
-   "price_book_fq": 2.4786369124,
-   "return_on_equity": 15.4353567018,
-   "debt_to_equity": 0.1288616158,
-   "total_revenue_yoy_growth_ttm": 21.2249559064,
-   "earnings_per_share_diluted_yoy_growth_ttm": 41.3489608296,
-   "Perf.Y": 40.4958677686,
-   "MACD.macd": -3.5347181381,
-   "MACD.signal": -2.8950222384,
-   "RSI": 42.3941505232,
-   "dividend_yield_recent": null,
-   "dividends_yield": 2.6501547988,
-   "dividends_yield_current": 2.5510835913,
-   "dividend_yield_forward": null,
-   "dividends_per_share_fy": null,
-   "dividends_per_share_fq": 1.03,
-   "dividend_payout_ratio_ttm": 42.3332614079,
-   "dividends_yield_fy": 3.3239155725
-  },
-  {
-   "ticker": "NYSE:KO",
-   "name": "KO",
-   "close": 95.94,
-   "price_earnings_ttm": 28.2892020994,
-   "price_book_fq": 11.0439363103,
-   "return_on_equity": 42.6383363208,
-   "debt_to_equity": 1.1136412287,
-   "total_revenue_yoy_growth_ttm": 7.7378957949,
-   "earnings_per_share_diluted_yoy_growth_ttm": 12.2831413058,
-   "Perf.Y": 31.4246575342,
-   "MACD.macd": 1.1420322247,
-   "MACD.signal": 1.5212512075,
-   "RSI": 51.1046170224,
-   "dividend_yield_recent": null,
-   "dividends_yield": 2.2097144048,
-   "dividends_yield_current": 2.1888680425,
-   "dividend_yield_forward": null,
-   "dividends_per_share_fy": null,
-   "dividends_per_share_fq": 0.53,
-   "dividend_payout_ratio_ttm": 61.921330424,
-   "dividends_yield_fy": 2.9180374768
-  }
+ "US.SPX.SYML:SP;SPX": {
+  "total": 498,
+  "rows": 498,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.NDX.SYML:NASDAQ;NDX": {
+  "total": 97,
+  "rows": 97,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.DJI.SYML:DJ;DJI": {
+  "total": 30,
+  "rows": 30,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.SOX.SYML:NASDAQ;SOX": {
+  "total": 28,
+  "rows": 28,
+  "sample": [
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "AVGO",
+    "market_cap_basic": 1548088112723.9998
+   },
+   {
+    "name": "MU",
+    "market_cap_basic": 884433942994.0
+   }
+  ]
+ },
+ "HK.HSI.SYML:HSI;HSI": {
+  "total": 66,
+  "rows": 66,
+  "sample": [
+   {
+    "name": "700",
+    "market_cap_basic": 413153473029.355
+   },
+   {
+    "name": "1299",
+    "market_cap_basic": 98205391832.47026
+   },
+   {
+    "name": "981",
+    "market_cap_basic": 94706828541.3549
+   }
+  ]
+ },
+ "HK.HSTECH.SYML:HSI;HSTECH": {
+  "total": 20,
+  "rows": 20,
+  "sample": [
+   {
+    "name": "700",
+    "market_cap_basic": 413153473029.355
+   },
+   {
+    "name": "981",
+    "market_cap_basic": 94706828541.3549
+   },
+   {
+    "name": "1810",
+    "market_cap_basic": 87011475939.79698
+   }
+  ]
+ },
+ "HK.HSCI.SYML:HSI;HSCI": {
+  "total": 0,
+  "rows": 0,
+  "sample": []
+ }
+}

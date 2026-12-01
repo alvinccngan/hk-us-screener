@@ -1,0 +1,115 @@
+{
+ "US.SPX.SYML:SP;SPX": {
+  "total": 498,
+  "rows": 498,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.NDX.SYML:NASDAQ;NDX": {
+  "total": 97,
+  "rows": 97,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.DJI.SYML:DJ;DJI": {
+  "total": 30,
+  "rows": 30,
+  "sample": [
+   {
+    "name": "AAPL",
+    "market_cap_basic": 5144392300781.0
+   },
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "MSFT",
+    "market_cap_basic": 3618041971121.0
+   }
+  ]
+ },
+ "US.SOX.SYML:NASDAQ;SOX": {
+  "total": 28,
+  "rows": 28,
+  "sample": [
+   {
+    "name": "NVDA",
+    "market_cap_basic": 3676455073547.0005
+   },
+   {
+    "name": "AVGO",
+    "market_cap_basic": 1548088112723.9998
+   },
+   {
+    "name": "MU",
+    "market_cap_basic": 884433942994.0
+   }
+  ]
+ },
+ "HK.HSI.SYML:HSI;HSI": {
+  "total": 66,
+  "rows": 66,
+  "sample": [
+   {
+    "name": "700",
+    "market_cap_basic": 413153473029.355
+   },
+   {
+    "name": "1299",
+    "market_cap_basic": 98205391832.47026
+   },
+   {
+    "name": "981",
+    "market_cap_basic": 94706828541.3549
+   }
+  ]
+ },
+ "HK.HSTECH.SYML:HSI;HSTECH": {
+  "total": 20,
+  "rows": 20,
+  "sample": [
+   {
+    "name": "700",
+    "market_cap_basic": 413153473029.355
+   },
+   {
+    "name": "981",
+    "market_cap_basic": 94706828541.3549
+   },
+   {
+    "name": "1810",
+    "market_cap_basic": 87011475939.79698
+   }
+  ]
+ },
+ "HK.HSCI.SYML:HSI;HSCI": {
+  "total": 0,
+  "rows": 0,
+  "sample": []
+ }
+}
