@@ -15,12 +15,18 @@ def _f(x):
     except Exception:
         return None
 
+def _scan(mk):
+    """直接呼叫 TradingView scanner（與 tradingview-screener 套件相同的端點；套件已從 PyPI 下架，改用 requests）。回傳 list[dict]。"""
+    import requests
+    body = {'markets': [mk], 'symbols': {'query': {'types': []}, 'tickers': []}, 'options': {'lang': 'en'},
+            'columns': FIELDS, 'sort': {'sortBy': 'market_cap_basic', 'sortOrder': 'desc'}, 'range': [0, 1500]}
+    r = requests.post('https://scanner.tradingview.com/%s/scan' % mk, json=body, timeout=60,
+                      headers={'User-Agent': 'Mozilla/5.0', 'Origin': 'https://www.tradingview.com', 'Referer': 'https://www.tradingview.com/'})
+    r.raise_for_status()
+    return [dict(zip(FIELDS, row['d'])) for row in r.json().get('data', [])]
+
 def fetch(uni):
     """回傳 {'HK.00700': {rsi,dif,dea,pe,pb,dy,roe,db,rg,pg}, ...}；單位與 Yahoo 版一致（百分比）。"""
-    try:
-        from tradingview_screener import Query
-    except Exception as e:
-        print('TradingView 套件不可用：', repr(e), file=sys.stderr); return {}
     want = {}
     for u in uni:
         key = u['c'].lstrip('0') if u['m'] == 'HK' else u['c'].replace('-', '.')
@@ -29,14 +35,13 @@ def fetch(uni):
     for m, mk in MK.items():
         for attempt in range(3):
             try:
-                _, df = (Query().set_markets(mk).select(*FIELDS).where().order_by('market_cap_basic', ascending=False)
-                         .limit(1500).get_scanner_data())
+                rows = _scan(mk)
                 break
             except Exception as e:
-                print('TradingView', m, '重試', attempt, repr(e)[:200], file=sys.stderr); time.sleep(5 * (attempt + 1)); df = None
-        if df is None: continue
+                print('TradingView', m, '重試', attempt, repr(e)[:200], file=sys.stderr); time.sleep(5 * (attempt + 1)); rows = None
+        if rows is None: continue
         n = 0
-        for r in df.to_dict('records'):
+        for r in rows:
             k = want.get(m, {}).get(str(r.get('name')))
             if not k: continue
             de = _f(r.get('debt_to_equity'))
