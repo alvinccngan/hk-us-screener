@@ -89,9 +89,12 @@ def _e3_table(data):
             out[m + '.' + o['c']] = (e3, cog, shi)
     return out
 
-def compute(H, uni, data, bench_close, N=30, NL=200, NS=126):
+def compute(H, uni, data, bench_close, N=30, NL=320, NS=250):
     sp = {o['m'] + '.' + o['c']: o.get('sp') for o in data}
     bench = {m: {n: _ret(np.asarray(bc, float), n) for n in (20, 60, 120, 250)} for m, bc in bench_close.items()}
+    lens = sorted(len(h['c']) for h in H.values() if h)
+    if lens:                      # 歷史長度不足時自動縮短回算期（以第10百分位的K線長度為準，預設目標一年）
+        NL = max(N + 2, min(NL, lens[len(lens) // 10] - 130)); NS = min(NS, NL - 2)
     res = {'n': N, 'nl': NS, 'd': {}, 's': {}, 'L': {}, 'hb': {}}
     dm = {o['m'] + '.' + o['c']: o for o in data}
     E3 = _e3_table(data)
