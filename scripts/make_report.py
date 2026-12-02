@@ -59,7 +59,7 @@ fl.sort(key=lambda x: -x[0])
 inflow = [x for x in fl if x[0] > 0]; outflow = [x for x in fl if x[0] <= 0]
 f = lambda x: f"{x[1]['n']}{x[1]['c']} {x[0]:+,.0f}百萬美元" + (f"（佔規模{x[0] / (x[1]['aum'] * 1000) * 100:.2f}%）" if x[1]['aum'] else '')
 div = [f"{x[1]['n']}（近4週資金流{x[0]:+,.0f}，20日價格{x[1]['r20']:+.1f}%）" for x in fl if x[1]['r20'] is not None and (x[0] > 0) != (x[1]['r20'] > 0)]
-c4 = '【ETF資金流】15隻美國ETF（11隻行業＋TLT/GLD/CIBR/IGV）近4週估算資金流由高到低：' + '、'.join(f(x) for x in inflow[:5]) + ('；流出：' + '、'.join(f(x) for x in outflow[:3]) if outflow else '') + '。' + (f"資金流與20日價格走勢背離：{'、'.join(div[:3])}。" if div else '資金流與價格走勢大致同向。') + '資金流為價量推算的估算值，只宜看方向。'
+c4 = '【ETF資金流】20隻美國ETF（11隻行業＋TLT/GLD/CIBR/IGV＋QQQ/SPY/SMH/VUG/VTV）近4週估算資金流由高到低：' + '、'.join(f(x) for x in inflow[:5]) + ('；流出：' + '、'.join(f(x) for x in outflow[:3]) if outflow else '') + '。' + (f"資金流與20日價格走勢背離：{'、'.join(div[:3])}。" if div else '資金流與價格走勢大致同向。') + '資金流為價量推算的估算值，只宜看方向。'
 c5 = '回測不顯著（回測為加入相對大盤強弱前的版本），僅作篩選工具，非買賣建議。'
 comment = '\n'.join([c1, c2, c3, c4]) + '\n'
 open(os.path.join(a.work, 'comment.txt'), 'w', encoding='utf-8').write(comment + c5 + '\n')
