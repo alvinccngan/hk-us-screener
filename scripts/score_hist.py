@@ -89,10 +89,10 @@ def _e3_table(data):
             out[m + '.' + o['c']] = (e3, cog, shi)
     return out
 
-def compute(H, uni, data, bench_close, N=30, NL=126):
+def compute(H, uni, data, bench_close, N=30, NL=200, NS=126):
     sp = {o['m'] + '.' + o['c']: o.get('sp') for o in data}
     bench = {m: {n: _ret(np.asarray(bc, float), n) for n in (20, 60, 120, 250)} for m, bc in bench_close.items()}
-    res = {'n': N, 'nl': NL, 'd': {}, 's': {}, 'L': {}}
+    res = {'n': N, 'nl': NS, 'd': {}, 's': {}, 'L': {}, 'hb': {}}
     dm = {o['m'] + '.' + o['c']: o for o in data}
     E3 = _e3_table(data)
     for m in ('HK', 'US'):
@@ -151,7 +151,11 @@ def compute(H, uni, data, bench_close, N=30, NL=126):
         hot = (~np.isnan(r)) & (r >= 80) & (dm60 > 25)
         brk = (~np.isnan(m60)) & (c_ < m60 * 0.97) & (dif < dea) & (r20 < 0) & (r60 < 0) & (e1 < 35)
         sell = risk | brk | hot
-        buy = (~sell) & up & (~shi) & triple
+        fresh = (~sell) & up & (~shi) & triple
+        # 買入「延續」規則（回測 G）：入場條件＝三項≥60＋站上MA60＋無賣出／沽空偏高；入場後持有，直至跌穿MA60或出現賣出信號才離場
+        buy = np.zeros_like(fresh)
+        for t in range(NL):
+            buy[:, t] = fresh[:, t] | ((buy[:, t - 1] & up[:, t] & ~sell[:, t]) if t > 0 else False)
         strong = buy & (np.minimum(np.minimum(e1, e2), e3) >= 65)
         watch = (~buy) & (~sell) & (((edges >= 2) & up) | (pull & up & (score >= 55)) | (triple & ~up))
         state = np.where(sell, 4, np.where(strong, 3, np.where(buy, 2, np.where(watch, 1, 0))))
@@ -160,8 +164,9 @@ def compute(H, uni, data, bench_close, N=30, NL=126):
             e2i = e2[i]
             res['s'][k] = [[round(float(x), 1) for x in e1[i][-N:]], [round(float(x), 1) for x in e2i[-N:]]]
             st, tr = state[i], []
-            for j in range(NL):
-                if j == 0 or st[j] != st[j - 1]:
+            res['hb'][k] = int(buy[i][-2]) if NL >= 2 else 0   # 前一交易日是否處於買入（供網頁延續規則使用）
+            for j in range(NL - NS, NL):
+                if j == NL - NS or st[j] != st[j - 1]:
                     tr.append([dates[j], int(st[j]), round(float((c_[i][-1] / c_[i][j] - 1) * 100), 1) if c_[i][j] else None])   # 第3項＝由該日至最新的股價變動%
             res['L'][k] = tr
     return res

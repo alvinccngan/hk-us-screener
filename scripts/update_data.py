@@ -288,6 +288,9 @@ def main():
         import score_hist
         for u in uni: u['_y'] = syms[u['m'] + '.' + u['c']]
         sh = score_hist.compute(H, uni, data, {m: H[sy]['c'] for m, sy in BENCH.items()})
+        hb = sh.pop('hb', {})
+        for o in data: o['hb'] = hb.get(o['m'] + '.' + o['c'], 0)      # 買入延續規則用：前一交易日是否處於買入
+        dump('data.json', data)
         if len(sh['s']) >= 300: dump('scores_hist.json', sh)
         else: print('評分歷史股票數不足，略過：', len(sh['s']), file=sys.stderr)
     except Exception as e:

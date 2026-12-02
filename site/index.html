@@ -204,7 +204,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
   </aside>
   <main>
     <div class="tiles" id="tiles"></div>
-    <div class="lgd"><span><span class="lp g2"></span>強買入(三項≥65)</span><span><span class="lp g"></span>買入(三項≥60)</span><span><span class="lp y"></span>關注</span><span><span class="lp r"></span>賣出／減持</span><span><span class="lp"></span>中性</span><span>注意：燈號沿用「綠買紅賣」，與漲跌顏色（港股紅升綠跌）相反。技術動能已加入相對大盤強弱（港股對恒指、美股對SPY，佔技術動能25%），以下回測為加入前的版本，新評分尚未重新回測。回測（23隻、約2.4年、含財報）：三項≥60且價>MA60，持有1/3/6個月超額約+1.3%/+4.4%/+9.3%；≥65約+1.9%/+6.2%/+13.4%。但全部不顯著（t≤1.5，重疊樣本令其高估），信號集中於少數美股強勢股（剔除美光後大幅減弱），前半段3至6個月為負，港股6個月為負。屬中期趨勢追蹤，不適合短線；賣出信號未見有效。僅作篩選工具，非買賣建議。</span></div>
+    <div class="lgd"><span><span class="lp g2"></span>強買入(三項≥65)</span><span><span class="lp g"></span>買入(三項≥60)</span><span><span class="lp y"></span>關注</span><span><span class="lp r"></span>賣出／減持</span><span><span class="lp"></span>中性</span><span>注意：買入燈號一經亮起，會持有至股價跌穿MA60或出現賣出信號才轉走（不會因資金分短暫回落而轉中性）。燈號沿用「綠買紅賣」，與漲跌顏色（港股紅升綠跌）相反。技術動能已加入相對大盤強弱（港股對恒指、美股對SPY，佔技術動能25%），以下回測為加入前的版本，新評分尚未重新回測。回測（23隻、約2.4年、含財報）：三項≥60且價>MA60，持有1/3/6個月超額約+1.3%/+4.4%/+9.3%；≥65約+1.9%/+6.2%/+13.4%。但全部不顯著（t≤1.5，重疊樣本令其高估），信號集中於少數美股強勢股（剔除美光後大幅減弱），前半段3至6個月為負，港股6個月為負。屬中期趨勢追蹤，不適合短線；賣出信號未見有效。僅作篩選工具，非買賣建議。</span></div>
     <div id="sig" class="sigbox"></div>
     <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
     <div class="note" id="foot"></div>
@@ -305,12 +305,12 @@ function score(o){
   o.hot=(o.rsi!=null&&o.rsi>=80&&o.dm60!=null&&o.dm60>25)?1:0;
   o.brk=(o.m60!=null&&px<o.m60*0.97&&o.dif!=null&&o.dif<o.dea&&o.r20!=null&&o.r20<0&&o.r60!=null&&o.r60<0&&o.e1<35)?1:0;
   o.sell=(o.risk||o.brk||o.hot)?1:0;
-  o.buy=(!o.sell&&o.trend&&!o.shortHi&&o.triple)?1:0;
+  o.buy=(!o.sell&&o.trend&&!o.shortHi&&o.triple)?1:((o.hb&&!o.sell&&o.trend)?1:0); // 買入延續：前一日已是買入，只要仍在MA60上方且無賣出信號就維持（回測：大幅減少閃入閃出）
   o.strong=(o.buy&&Math.min(o.e1,o.e2,o.e3)>=65)?1:0;
   o.watch=(!o.buy&&!o.sell&&((o.edges>=2&&o.trend)||(o.pull&&o.trend&&o.score>=55)||(o.triple&&!o.trend)))?1:0;
   o.why=[];
   if(o.strong)o.why.push('強買入(三項≥65)');else if(o.triple)o.why.push('三重確認');if(o.edges>=3)o.why.push('三重優勢');else if(o.edges===2)o.why.push('雙優勢');
-  if(o.pull&&o.trend)o.why.push('強勢回調');if(o.mx)o.why.push('MACD金叉');
+  if(o.buy&&!o.triple)o.why.push('買入延續（未跌穿MA60）');if(o.pull&&o.trend)o.why.push('強勢回調');if(o.mx)o.why.push('MACD金叉');
   if(o.risk)o.why.push('動能弱且破MA60');if(o.brk)o.why.push('跌穿MA60 3%+MACD死叉');if(o.hot)o.why.push('RSI≥80過熱');
   if(o.shortHi)o.why.push('沽空偏高'+(o.sp!=null?' '+o.sp.toFixed(1)+'%':''));
 }
