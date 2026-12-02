@@ -38,7 +38,7 @@ def _feat(h, bench, N):
     t = np.asarray(h['v'], float) * c
     dif = _ema(c, 12) - _ema(c, 26); dea = _ema(dif, 9)
     f = dict(c=c, r5=_ret(c, 5), r20=_ret(c, 20), r60=_ret(c, 60), r120=_ret(c, 120), r250=_ret(c, 250),
-             vr=_sma(t, 5) * 5 / (_sma(t, 60) * 60) * 12, m5=_sma(c, 5), m20=_sma(c, 20), m60=_sma(c, 60), m250=_sma(c, 250),
+             vr=_sma(t, 5) * 5 / (_sma(t, 60) * 60) * 12, m5=_sma(c, 5), m10=_sma(c, 10), m20=_sma(c, 20), m30=_sma(c, 30), m60=_sma(c, 60), m250=_sma(c, 250),
              dif=dif, dea=dea, hist=2 * (dif - dea), rsi=_rsi(c))
     for n in (20, 60, 120, 250):
         b = bench.get(n); r = f['r%d' % n]
@@ -56,21 +56,57 @@ def _pct(M):
     out = np.where(n[None, :] >= 2, out, np.where(np.isnan(M), np.nan, 50.0))
     return out
 
-def compute(H, uni, data, bench_close, N=30):
+def _prank(vals):
+    """與網頁 pctRank 相同（平均名次百分位）；vals 為已排序的有效值。"""
+    return lambda v: 50.0 if len(vals) < 2 else ((np.searchsorted(vals, v, 'left') + np.searchsorted(vals, v, 'right') - 1) / 2) / (len(vals) - 1) * 100
+
+def _e3_table(data):
+    """現時快照的基本面分 e3（權重 33/34/33，同網頁預設）、認知優勢、沽空偏高。回傳 {key: (e3, cog, shortHi)}。"""
+    out = {}
+    for m in ('HK', 'US'):
+        g = [o for o in data if o['m'] == m]
+        def val(o, f):
+            v = o.get(f)
+            if v is None or (isinstance(v, float) and np.isnan(v)): return None
+            if f in ('pe', 'pb') and v <= 0: return None
+            return v
+        rk = {}
+        for f in ('pe', 'pb', 'dy', 'roe', 'rg', 'pg', 'db'):
+            tab = np.sort(np.array([val(o, f) for o in g if val(o, f) is not None], float))
+            rk[f] = _prank(tab)
+        nz = lambda v: 50.0 if v is None else v
+        for o in g:
+            p = {f: (None if val(o, f) is None else rk[f](val(o, f))) for f in rk}
+            nzl = lambda v: 15.0 if v is None else 100 - v
+            V = .35 * nzl(p['pe']) + .25 * nzl(p['pb']) + .40 * nz(p['dy'])
+            G = .5 * nz(p['rg']) + .5 * nz(p['pg'])
+            Q = .6 * nz(p['roe']) + .4 * (50.0 if p['db'] is None else 100 - p['db'])
+            e3 = (33 * V + 34 * G + 33 * Q) / 100
+            pg, rg, roe = o.get('pg'), o.get('rg'), o.get('roe')
+            cog = bool(((pg is not None and pg >= 20) or (rg is not None and rg >= 15)) and roe is not None and roe > 0)
+            spv, dtc = o.get('sp'), o.get('dtc')
+            shi = bool(spv is not None and (spv >= 2.5 or (dtc is not None and dtc >= 4)))
+            out[m + '.' + o['c']] = (e3, cog, shi)
+    return out
+
+def compute(H, uni, data, bench_close, N=30, NL=126):
     sp = {o['m'] + '.' + o['c']: o.get('sp') for o in data}
     bench = {m: {n: _ret(np.asarray(bc, float), n) for n in (20, 60, 120, 250)} for m, bc in bench_close.items()}
-    res = {'n': N, 'd': {}, 's': {}}
+    res = {'n': N, 'nl': NL, 'd': {}, 's': {}, 'L': {}}
+    dm = {o['m'] + '.' + o['c']: o for o in data}
+    E3 = _e3_table(data)
     for m in ('HK', 'US'):
         keys, F = [], []
         for u in uni:
             if u['m'] != m: continue
             k = m + '.' + u['c']; h = H.get(u['_y'])
             if not h: continue
-            f = _feat(h, bench[m], N)
+            f = _feat(h, bench[m], NL)
             if f: keys.append(k); F.append((f, h))
         if len(keys) < 20: continue
         ref = max(F, key=lambda t: t[1]['d'][-1])[1]
-        res['d'][m] = [int(x) for x in ref['d'][-N:]]
+        dates = [int(x) for x in ref['d'][-NL:]]
+        res['d'][m] = dates[-N:]
         g = lambda name: np.array([f[name] for f, _ in F])
         P = {n: _pct(g(n)) for n in ('r5', 'r20', 'r60', 'r120', 'r250', 'vr')}
         nz = lambda a: np.where(np.isnan(a), 50.0, a)
@@ -92,8 +128,40 @@ def compute(H, uni, data, bench_close, N=30):
         r5, vr = g('r5'), g('vr')
         e2 = .5 * nz(P['vr']) + .5 * nz(P['r5'])
         e2 = np.where((~np.isnan(r5)) & (r5 < 0) & (~np.isnan(vr)) & (vr > 1.3), e2 * .7, e2)
+        spv = np.array([(sp.get(k) if sp.get(k) is not None else 0) for k in keys])
+        e2 = np.where((spv >= 2)[:, None], e2 * .9, e2)
+        # ---- 燈號歷史（半年）：逐日重算與網頁 score() 相同的規則；基本面(e3)、認知優勢、沽空沿用現時快照
+        sc = lambda a, b: a
+        c_, m10, m30, r20, r60, rsi_ = g('c'), g('m10'), g('m30'), g('r20'), g('r60'), g('rsi')
+        up = (c_ > m60) & ~np.isnan(m60)
+        e3 = np.array([E3.get(k, (50.0, False, False))[0] for k in keys])[:, None]
+        cog = np.array([E3.get(k, (50.0, False, False))[1] for k in keys])[:, None]
+        shi = np.array([E3.get(k, (50.0, False, False))[2] for k in keys])[:, None]
+        score = (35 * e1 + 30 * e2 + 35 * e3) / 100
+        tac = (nz(P['r60']) >= 70) & (~np.isnan(vr)) & (vr >= 1.2)
+        strongT = (nz(P['r120']) >= 65) & up
+        near20 = (~np.isnan(m20)) & (np.abs(c_ / np.where(m20 == 0, np.nan, m20) - 1) <= 0.03)
+        pull = strongT & (((~np.isnan(r5)) & (r5 <= 0)) | near20)
+        ma = (m5 > m10) & (m10 > m20) & (m20 > m30) & (m30 > m60)
+        tec = strongT & (pull | ma | (dif > dea))
+        edges = cog.astype(int) + tac.astype(int) + tec.astype(int)
+        triple = (e1 >= 60) & (e2 >= 60) & (e3 >= 60)
+        risk = (e1 < 30) & ~up
+        dm60 = (c_ / np.where(m60 == 0, np.nan, m60) - 1) * 100
+        hot = (~np.isnan(r)) & (r >= 80) & (dm60 > 25)
+        brk = (~np.isnan(m60)) & (c_ < m60 * 0.97) & (dif < dea) & (r20 < 0) & (r60 < 0) & (e1 < 35)
+        sell = risk | brk | hot
+        buy = (~sell) & up & (~shi) & triple
+        strong = buy & (np.minimum(np.minimum(e1, e2), e3) >= 65)
+        watch = (~buy) & (~sell) & (((edges >= 2) & up) | (pull & up & (score >= 55)) | (triple & ~up))
+        state = np.where(sell, 4, np.where(strong, 3, np.where(buy, 2, np.where(watch, 1, 0))))
         for i, k in enumerate(keys):
-            s = sp.get(k)
-            e2i = e2[i] * .9 if (s is not None and s >= 2) else e2[i]
-            res['s'][k] = [[round(float(x), 1) for x in e1[i]], [round(float(x), 1) for x in e2i]]
+            s_ = sp.get(k)
+            e2i = e2[i]
+            res['s'][k] = [[round(float(x), 1) for x in e1[i][-N:]], [round(float(x), 1) for x in e2i[-N:]]]
+            st, tr = state[i], []
+            for j in range(NL):
+                if j == 0 or st[j] != st[j - 1]:
+                    tr.append([dates[j], int(st[j]), round(float((c_[i][-1] / c_[i][j] - 1) * 100), 1) if c_[i][j] else None])   # 第3項＝由該日至最新的股價變動%
+            res['L'][k] = tr
     return res
