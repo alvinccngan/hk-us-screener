@@ -242,6 +242,18 @@ def main():
         h = H.get(s)
         if not h: sys.exit(f'FAIL: 基準 {s} 取不到')
         bench[m] = {n: I.ret(np.asarray(h['c'], float), n) for n in (20, 60, 120, 250)}
+    # 基本面（pe/pb/dy/roe/rg/pg/db）優先用 Claude 版每日推送的 Futu 數字（site/fundamentals.json，不超過 6 日）；股價、K線、技術指標仍由 TradingView／Yahoo 計算
+    FUND = {}
+    try:
+        fp = os.path.join(ROOT, 'site', 'fundamentals.json')
+        if os.path.exists(fp):
+            ff = json.load(open(fp, encoding='utf-8'))
+            fage = (dt.date.today() - dt.datetime.strptime(ff['asof'], '%Y-%m-%d').date()).days
+            if str(ff.get('src', '')).startswith('Futu') and fage <= 6 and len(ff.get('d', {})) >= 300:
+                FUND = ff['d']; print('基本面：使用 Futu 版（', ff['asof'], '，', len(FUND), '隻）')
+            else: print('Futu 基本面檔過舊或不合格，沿用 TradingView／Yahoo', file=sys.stderr)
+    except Exception as e:
+        print('Futu 基本面讀取失敗，沿用 TradingView／Yahoo：', e, file=sys.stderr)
     data, kl, miss = [], {}, []
     for u in uni:
         k = u['m'] + '.' + u['c']; s = syms[k]
@@ -249,6 +261,8 @@ def main():
         if not h: miss.append(k); continue
         o = build_stock(u, h, INFO.get(s) or {}, bench[u['m']], prev.get(k), TV.get(k))
         if not o: miss.append(k); continue
+        for fk, fv in (FUND.get(k) or {}).items():
+            if fk in ('pe', 'pb', 'dy', 'roe', 'rg', 'pg', 'db') and fv is not None: o[fk] = fv
         data.append(o); kl[k] = kline_of(h)
     # ---- 品質檢查
     fails = []
@@ -300,7 +314,7 @@ def main():
         import shutil; shutil.copy(os.path.join(ROOT, 'site', 'etf.json'), os.path.join(a.out, 'etf.json'))
     asof = max(max(v) for v in lastd.values())
     asof = dt.datetime.strptime(str(asof), '%y%m%d').strftime('%Y-%m-%d')
-    dump('meta.json', {'asof': asof, 'src': ('TradingView（指標／基本面）＋ Yahoo Finance（K線）' if TV else 'Yahoo Finance'), 'tv': len(TV), 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
+    dump('meta.json', {'asof': asof, 'src': (('TradingView（股價／技術指標）＋ Yahoo Finance（K線）' if TV else 'Yahoo Finance') + ('；基本面來自 Futu' if FUND else '')), 'tv': len(TV), 'updated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
                        'n': len(data), 'missing': miss})
     print(f'完成：{len(data)} 隻，缺 {len(miss)} 隻，數據日 {asof}')
 
