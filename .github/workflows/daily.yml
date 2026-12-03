@@ -41,6 +41,10 @@ jobs:
       - name: 下載上一版數據（失敗時沿用舊值、用來比較名單變動）
         run: curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" -o prev_data.json || cp site/seed_data.json prev_data.json
 
+      - name: 由 Claude 版公開網頁取 Futu 數據（ETF／基本面／K線備份；失敗沿用倉庫舊檔）
+        continue-on-error: true
+        run: python scripts/pull_futu.py
+
       - name: 更新數據（含品質檢查，不合格會直接失敗、不發布）
         run: |
           mkdir -p out
@@ -73,8 +77,17 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p /tmp/dout && cp out/data.json out/klines.json out/scores_hist.json out/meta.json /tmp/dout/
+          cp fetch_status.json /tmp/dout/ 2>/dev/null || true
           cd /tmp/dout && git init -q -b data-out && git config user.name "bot" && git config user.email "bot@users.noreply.github.com"
           git add . && git commit -qm "data out" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-out
+
+      - name: 將 Claude 版K線備份到 claude-klines 分支（不需要 Claude 有寫入權限）
+        continue-on-error: true
+        run: |
+          test -s klines_claude.json || exit 0
+          mkdir -p /tmp/kl && cp klines_claude.json /tmp/kl/klines.json
+          cd /tmp/kl && git init -q -b claude-klines && git config user.name "bot" && git config user.email "bot@users.noreply.github.com"
+          git add . && git commit -qm "klines from Claude page $(date -u +%F)" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" claude-klines
 
       - uses: actions/upload-pages-artifact@v4
         with:
